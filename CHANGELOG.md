@@ -2,6 +2,21 @@
 
 All notable changes to **FirstNote** (Indian startup founder outreach tool for students) are documented in this file.
 
+## [0.2.0-phase3] — 2026-12-06
+
+### Added (Dataset v2 — `email_type` & Non-YC Indian Startups)
+- Added `email_type` (`generic_inbox` | `founder_personal` | blank) to `data/startups.csv` and `EmailCandidateDocument`.
+- Collected 18 verified non-YC Indian startups from Stellaris Venture Partners and Peak XV Partners public portfolios (`robots.txt`-checked, zero YC overlap), bringing `data/startups.csv` to **83 startups** (`34 generic_inbox`, `8 founder_personal`, `41 blank`).
+
+### Added (Phase 2 — User Background & Fact Confirmation Gate)
+- Built `resume_parser.py` (`pypdf` + `python-docx` including tables) with `llm.generate(prompt, schema)` structured extraction and transparent regex/section fallback.
+- Added `/api/profile` routes (`POST /resume`, `POST /samples/{name}` for gitignored `/samples/`, `POST /answers`, `POST /facts`, `PATCH /facts/{id}`, `POST /confirm`, `DELETE /profile`) and synthetic in-memory PDF/DOCX student fixtures for `pytest`.
+- Built `ProfilePage.tsx` with drag-and-drop CV upload, `/samples/` loader, engineering questionnaire, and strictly separated `"From your CV"` vs `"From your answers"` inline fact editors.
+
+### Added (Phase 3 — Deterministic 100-Point Founder Matching & Drawer)
+- Built `matching.py` scoring founders deterministically out of 100 (Sector 25, Skill/Tech 25, Shared College/Employer 20, City/Remote 10, Stage/Size 10, Data Quality & Freshness 10 with stale-data penalties) and excluding `doNotContact` or email-less founders from `sendable`.
+- Built `/api/people` endpoints and the desktop three-column `PeoplePage.tsx` (filter rail, sortable sticky-header table with score rings & connection badges, and `FounderDrawer.tsx` with 6-part breakdown, notes, reminders, tracker quick-add, and `doNotContact` toggle).
+
 ## [0.1.0-phase1] — 2026-12-06
 
 ### Added (Phase 0 — Verified Indian Startup Database)
