@@ -1,0 +1,2 @@
+"""FirstNote FastAPI application package."""
+
