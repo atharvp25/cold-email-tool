@@ -136,7 +136,7 @@ class Settings(BaseSettings):
         if self.llm_model.strip():
             return self.llm_model.strip()
         if self.llm_api_key.strip().startswith("gsk_"):
-            return "llama-3.3-70b-versatile"
+            return "openai/gpt-oss-120b"
         return "gpt-4o-mini"
 
 
