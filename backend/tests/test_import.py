@@ -25,6 +25,7 @@ def _valid_row(**overrides: str) -> dict[str, str]:
         "founder_past_companies": "Adobe",
         "source_url": "https://www.ycombinator.com/companies/clueso",
         "public_email": "",
+        "email_type": "",
         "collected_at": "2026-12-06",
     }
     base.update(overrides)
@@ -81,6 +82,14 @@ def test_rejects_invalid_public_email_and_missing_required_fields() -> None:
             website="https://bademail.in",
             domain="bademail.in",
             public_email="not-an-email",
+            email_type="generic_inbox",
+        ),
+        _valid_row(
+            name="MissingEmailType",
+            website="https://missingtype.in",
+            domain="missingtype.in",
+            public_email="hello@missingtype.in",
+            email_type="",
         ),
         _valid_row(
             name="MissingFounder",
@@ -91,7 +100,8 @@ def test_rejects_invalid_public_email_and_missing_required_fields() -> None:
     ]
     report = validate_csv_rows(rows)
     assert report.rows_accepted == 0
-    assert report.rows_rejected == 2
+    assert report.rows_rejected == 3
     assert "invalid_public_email" in report.rejected[0].reason
-    assert report.rejected[1].reason == "missing_required_field:founder_name"
+    assert "invalid_email_type_for_public_email" in report.rejected[1].reason
+    assert report.rejected[2].reason == "missing_required_field:founder_name"
 

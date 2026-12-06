@@ -87,6 +87,7 @@ class ValidatedStartupRow:
     source_url: str
     source_name: str
     public_email: str | None
+    email_type: str | None
     collected_at: datetime
 
 
@@ -102,6 +103,9 @@ class ImportValidationReport:
     startups_upserted: int = 0
     people_upserted: int = 0
     public_emails_upserted: int = 0
+    email_type_counts: dict[str, int] = field(
+        default_factory=lambda: {"generic_inbox": 0, "founder_personal": 0, "blank": 0}
+    )
 
     def to_summary_dict(self) -> dict:
         return {
@@ -111,6 +115,7 @@ class ImportValidationReport:
             "startupsUpserted": self.startups_upserted,
             "peopleUpserted": self.people_upserted,
             "publicEmailsUpserted": self.public_emails_upserted,
+            "emailTypeCounts": self.email_type_counts,
             "rejectedDetails": [
                 {
                     "rowNumber": r.row_number,
@@ -157,6 +162,12 @@ def infer_source_name(source_url: str, startup_domain: str) -> str:
     src_host = normalize_domain_str(source_url)
     if "ycombinator.com" in src_host:
         return "Y Combinator Directory"
+    if "peakxv.com" in src_host:
+        return "Peak XV Portfolio"
+    if "surgeahead.com" in src_host:
+        return "Peak XV Surge"
+    if "stellarisvp.com" in src_host:
+        return "Stellaris VP Portfolio"
     if src_host == startup_domain or src_host.endswith(f".{startup_domain}"):
         return "Company Website"
     return src_host or "Public Directory"
@@ -237,16 +248,40 @@ def validate_csv_rows(raw_rows: list[dict[str, str]]) -> ImportValidationReport:
                 continue
             team_size = int(raw_team)
 
-        # 7. Optional public_email syntax check (never guess; blank -> None)
+        # 7. Optional public_email + email_type validation (never guess; blank -> None)
         raw_email = (row.get("public_email") or "").strip().lower()
+        raw_email_type = (row.get("email_type") or "").strip().lower()
         public_email: str | None = None
+        email_type: str | None = None
         if raw_email:
             if not is_valid_email_syntax(raw_email):
                 report.rejected.append(
                     RejectedRow(idx, name, domain, f"invalid_public_email:{raw_email}")
                 )
                 continue
+            if raw_email_type not in ("generic_inbox", "founder_personal"):
+                report.rejected.append(
+                    RejectedRow(
+                        idx,
+                        name,
+                        domain,
+                        f"invalid_email_type_for_public_email:{raw_email_type or 'blank'}",
+                    )
+                )
+                continue
             public_email = raw_email
+            email_type = raw_email_type
+        else:
+            if raw_email_type:
+                report.rejected.append(
+                    RejectedRow(
+                        idx,
+                        name,
+                        domain,
+                        f"email_type_must_be_blank_when_no_email:{raw_email_type}",
+                    )
+                )
+                continue
 
         # 8. Validate collected_at date
         raw_date = (row.get("collected_at") or "").strip()
@@ -285,9 +320,12 @@ def validate_csv_rows(raw_rows: list[dict[str, str]]) -> ImportValidationReport:
                 source_url=source_url,
                 source_name=infer_source_name(source_url, domain),
                 public_email=public_email,
+                email_type=email_type,
                 collected_at=dt,
             )
         )
+        bucket = email_type if email_type else "blank"
+        report.email_type_counts[bucket] = report.email_type_counts.get(bucket, 0) + 1
 
     report.rows_accepted = len(report.accepted)
     report.rows_rejected = len(report.rejected)
@@ -376,16 +414,25 @@ async def import_csv_to_mongo(csv_path: Path) -> ImportValidationReport:
                     EmailCandidateDocument.personId == person.id,
                     EmailCandidateDocument.address == item.public_email,
                 )
+                typed_email_kind = (
+                    "founder_personal"
+                    if item.email_type == "founder_personal"
+                    else "generic_inbox"
+                )
                 if cand is None:
                     cand = EmailCandidateDocument(
                         personId=person.id,
                         address=item.public_email,
+                        emailType=typed_email_kind,
                         patternLabel="published_on_site",
                         method="public_page",
                         checks=EmailChecks(syntax=True, mx=None, smtp=None, catchAll=None),
                         status="public",
                     )
                     await cand.insert()
+                else:
+                    cand.emailType = typed_email_kind
+                    await cand.save()
                 report.public_emails_upserted += 1
     finally:
         await close_mongo_connection()

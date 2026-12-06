@@ -22,6 +22,7 @@ Public, source-verified dataset of Indian product startups and visible founders 
 | `founder_past_companies` | No | Semicolon-separated prior companies ONLY if stated on public source; blank otherwise |
 | `source_url` | Yes | Exact public URL where the startup and founder details were verified |
 | `public_email` | No | Public email printed on the company's own site; blank if not publicly listed (never guessed) |
+| `email_type` | No | `generic_inbox` \| `founder_personal` when `public_email` is present; blank otherwise |
 | `collected_at` | Yes | ISO-8601 date (`YYYY-MM-DD`) when the row was verified |
 
 ## Collection & Verification Process
