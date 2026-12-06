@@ -1,0 +1,81 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: firstnote-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: firstnote-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: firstnote-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./data:/data:ro
+      - ./reports:/reports
+    environment:
+      DEMO_MODE: "true"
+      TEST_EMAIL: ${TEST_EMAIL:-demo-student@localhost.test}
+      APP_PASSWORD: ${APP_PASSWORD:-firstnote-demo}
+      SECRET_KEY: ${SECRET_KEY:-dev-local-secret-change-me}
+      DAILY_SEND_CAP: ${DAILY_SEND_CAP:-20}
+      MONGODB_URL: mongodb://mongo:27017/firstnote
+      MONGODB_DB_NAME: firstnote
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_STARTTLS: "false"
+      SMTP_FROM: student@firstnote.local
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      DATA_CSV_PATH: /data/startups.csv
+      REPORTS_DIR: /reports
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mailpit:
+        condition: started
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: firstnote-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
+
