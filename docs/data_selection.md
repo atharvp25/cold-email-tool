@@ -23,7 +23,7 @@ This document defines the exact inclusion, exclusion, and data-hygiene rules app
 
 - **Allowed**:
   - Startup's own public website (`/`, `/about`, `/team`, `/careers`, `/contact`) where `robots.txt` allows access.
-  - Public startup directories and investor portfolio pages whose `robots.txt` permits public browsing (e.g., Y Combinator public company pages at `ycombinator.com/companies/...`, Peak XV Surge, Blume Ventures, Antler India public portfolio pages).
+  - Public startup directories and investor portfolio pages whose `robots.txt` permits public browsing: Y Combinator canonical company pages (`ycombinator.com/companies/<slug>`), Peak XV Partners (`peakxv.com/companies/<slug>`), and Stellaris Venture Partners (`stellarisvp.com/portfolio/<slug>`).
 - **Strictly Forbidden**:
   - LinkedIn (`linkedin.com`) — never scraped, never used as `source_url`.
   - Any login-gated database (Crunchbase Pro, PitchBook, Tracxn, Wellfound gated views) or any page disallowed by `robots.txt`.
@@ -33,7 +33,7 @@ This document defines the exact inclusion, exclusion, and data-hygiene rules app
 - **Unknown = blank cell (`""` in CSV -> `null` / `[]` in MongoDB)**:
   - `team_size`, `hiring_signal`, `founder_education`, `founder_past_companies`, and `public_email` are left **blank** unless explicitly stated on a public page.
 - **No guessed emails in `data/startups.csv`**:
-  - `public_email` is populated **only** when the company publishes an address on its own public site (e.g., `founders@`, `hello@`, `careers@`, or a founder's public email). Pattern generation (`first@domain`) happens strictly later in `backend/scripts/find_emails.py` and is explicitly flagged `pattern_guess`.
+  - `public_email` is populated **only** when the company publishes an address on its own public site. Every non-empty `public_email` is classified in `email_type` as `generic_inbox` (`founders@`, `hello@`, `careers@`, `team@`) or `founder_personal` (named personal mailbox on the root domain); empty `public_email` rows keep `email_type` blank. Pattern generation (`first@domain`) happens strictly later in `backend/scripts/find_emails.py` and is explicitly flagged `pattern_guess`.
 - **Deduplication**:
   - One canonical row per normalized `domain` (lowercase host stripped of `www.`). Duplicate domains are rejected by `backend/scripts/import_startups.py` with a structured validation report.
 

@@ -28,6 +28,7 @@ frontend/dist-ssr/
 .vite/
 
 # Uploads, user CVs, logs, and local dumps (never commit personal data)
+samples/
 uploads/
 backend/uploads/
 *.pdf
