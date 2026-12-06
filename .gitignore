@@ -24,6 +24,7 @@ node_modules/
 frontend/dist/
 frontend/dist-ssr/
 *.local
+*.tsbuildinfo
 .vite/
 
 # Uploads, user CVs, logs, and local dumps (never commit personal data)
@@ -46,3 +47,4 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
