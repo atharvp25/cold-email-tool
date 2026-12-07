@@ -92,6 +92,20 @@ class Settings(BaseSettings):
     reports_dir: str = Field(
         default=str(REPO_ROOT / "reports"), alias="REPORTS_DIR"
     )
+    frontend_dist_dir: str = Field(default="", alias="FRONTEND_DIST_DIR")
+
+    @property
+    def resolved_frontend_dist_dir(self) -> Path | None:
+        """Locate built frontend `dist` directory (container `/app/static` or local `frontend/dist`)."""
+        candidates: list[Path] = []
+        if self.frontend_dist_dir.strip():
+            candidates.append(Path(self.frontend_dist_dir.strip()))
+        candidates.append(Path(__file__).resolve().parents[2] / "static")
+        candidates.append(REPO_ROOT / "frontend" / "dist")
+        for cand in candidates:
+            if (cand / "index.html").is_file():
+                return cand.resolve()
+        return None
 
     @property
     def resolved_db_name(self) -> str:

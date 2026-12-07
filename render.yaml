@@ -1,15 +1,12 @@
 services:
   - type: web
-    name: firstnote-api
-    runtime: python
+    name: firstnote
+    runtime: docker
     plan: free
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /api/health
     envVars:
-      - key: PYTHON_VERSION
-        value: "3.11.11"
       - key: DEMO_MODE
         value: "true"
       - key: TEST_EMAIL
@@ -32,6 +29,5 @@ services:
         value: "https://api.groq.com/openai/v1"
       - key: LLM_MODEL
         value: "openai/gpt-oss-120b"
-      - key: CORS_ORIGINS
-        sync: false
-
+      - key: FRONTEND_DIST_DIR
+        value: "/app/static"

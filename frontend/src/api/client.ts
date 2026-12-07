@@ -21,7 +21,13 @@ import type {
   TrackerStage,
 } from "@/types/api";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+// In single-container production builds, leave VITE_API_BASE_URL empty so all requests
+// hit relative `/api/*` on the same origin with zero CORS configuration needed.
+const API_BASE = (
+  import.meta.env.PROD ? import.meta.env.VITE_API_BASE_URL || "" : import.meta.env.VITE_API_BASE_URL || ""
+)
+  .trim()
+  .replace(/\/$/, "");
 const TOKEN_KEY = "firstnote_token";
 
 export function getStoredToken(): string {
