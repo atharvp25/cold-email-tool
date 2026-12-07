@@ -105,3 +105,28 @@ def test_rejects_invalid_public_email_and_missing_required_fields() -> None:
     assert "invalid_email_type_for_public_email" in report.rejected[1].reason
     assert report.rejected[2].reason == "missing_required_field:founder_name"
 
+
+def test_accepts_and_counts_team_personal_email_type() -> None:
+    rows = [
+        _valid_row(
+            name="CARPL",
+            website="https://carpl.ai",
+            domain="carpl.ai",
+            founder_name="Vidur Mahajan",
+            public_email="dhruv.sahai@carpl.ai",
+            email_type="team_personal",
+        ),
+        _valid_row(
+            name="Retape",
+            website="https://retape.ai",
+            domain="retape.ai",
+            founder_name="Sahil Singla",
+            public_email="sahil@retape.ai",
+            email_type="founder_personal",
+        ),
+    ]
+    report = validate_csv_rows(rows)
+    assert report.rows_accepted == 2
+    assert report.email_type_counts["team_personal"] == 1
+    assert report.email_type_counts["founder_personal"] == 1
+
