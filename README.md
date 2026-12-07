@@ -138,12 +138,12 @@ cold-email-tool/
 │   │       └── analytics.py                   # Computes reply rate, stage counts, due reminders, best connection type
 │   ├── scripts/
 │   │   ├── collect_startups.py                # robots.txt-checked collector for YC canonical Indian startup pages
-│   │   ├── collect_nonyc_startups.py          # robots.txt-checked collector for Stellaris/Peak XV non-YC startups + email_type
+│   │   ├── collect_nonyc_startups.py          # robots.txt-checked collector for Stellaris VP non-YC startups + email_type
 │   │   ├── import_startups.py                 # Validates CSV, deduplicates domains, rejects LinkedIn, seeds MongoDB
 │   │   ├── find_emails.py                     # Runs DNS MX checks across all founders & writes reports/email_report.md
 │   │   ├── smtp_check.py                      # Optional local Port-25 RCPT TO & catch-all probe (never sends body)
 │   │   └── secret_scan.py                     # Blocks API keys, .env, or personal PDF/DOCX files before git push
-│   └── tests/                                 # 26 pytest tests covering guard, import, CV parser, matching, emails, validator, analytics
+│   └── tests/                                 # 31 pytest tests covering auth, guard, import, CV parser, matching, emails, validator, analytics
 ├── frontend/
 │   ├── Dockerfile                             # Node 22 dev container
 │   ├── vercel.json / netlify.toml             # Free-tier SPA rewrite configs
@@ -159,7 +159,7 @@ cold-email-tool/
 │   ├── startups.csv                           # 83 verified Indian startups (65 YC + 18 Non-YC) with email_type & source_url
 │   └── README.md                              # Schema & collection notes
 ├── reports/
-│   └── email_report.md                        # Measured Phase 4 run: 82/83 (98.8%) usable, 0.097s/founder, cost/1,000 table
+│   └── email_report.md                        # Measured Phase 4 run: 82/83 (98.8%) usable, 0.155s/founder, cost/1,000 table
 └── docs/
     ├── architecture.md                        # Mermaid architecture diagram
     ├── data_selection.md                      # 7 inclusion rules & robots.txt discipline
@@ -184,8 +184,8 @@ cold-email-tool/
 
 | Capability | Real in FirstNote | Demo / Guarded by Design |
 | :--- | :--- | :--- |
-| Startup & founder DB | 83 real active Indian startups (`65` YC + `18` Stellaris/Peak XV) with live verified websites & exact `source_url` | Static CSV snapshot refreshed manually via `make seed` |
-| Email discovery | Real published root-domain emails (`42`) + live `dnspython` MX checks (`82/83` usable) + polite local Port-25 `RCPT TO` (`3` verified) | `37` pattern guesses explicitly labeled `Pattern Guess · MX OK` (never "verified") |
+| Startup & founder DB | 83 real active Indian startups (`65` YC + `18` Stellaris VP) with live verified websites & exact `source_url` | Static CSV snapshot refreshed manually via `make seed` |
+| Email discovery | Real published root-domain emails (`42`: `4 founder_personal`, `4 team_personal`, `34 generic_inbox`) + live `dnspython` MX checks (`82/83` usable) + polite local Port-25 `RCPT TO` (`3` verified on 3-domain sample) | `37` pattern guesses explicitly labeled `Pattern Guess · MX OK` (never "verified") |
 | CV parsing & drafts | Real `pypdf`/`python-docx` parsing, live Groq LLM (`openai/gpt-oss-120b`) + strict `fact_validator.py` + zero-key fallback | Synthetic student PDF/DOCX fixtures used inside `pytest` (real CV kept git-ignored in `samples/`) |
 | Email delivery | Real `aiosmtplib` client + Mailpit capture + prefilled Gmail/`mailto:` links | **`DEMO_MODE=true`** redirects 100% of sends & compose links to `TEST_EMAIL` so no real founder is ever emailed |
 | Reply tracking | Real 9-stage MongoDB tracker, immutable `events` audit trail, and reply-rate analytics | Manual **Mark Replied** button (automated IMAP polling design documented in `docs/KNOWN_LIMITATIONS.md`) |
