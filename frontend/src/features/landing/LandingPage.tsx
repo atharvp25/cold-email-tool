@@ -77,7 +77,7 @@ export function LandingPage() {
               </Link>
               <Link to="/people">
                 <Button variant="outline" size="lg">
-                  Browse {health?.startupCount || 65} Indian Startups
+                  Browse {health?.startupCount || 83} Indian Startups
                 </Button>
               </Link>
             </div>
@@ -93,17 +93,33 @@ export function LandingPage() {
               </div>
               <div className="mt-4 space-y-3 text-sm">
                 <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                  <div className="font-semibold text-slate-900">
-                    Prajwal Prakash · Co-Founder &amp; CTO at Clueso
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-900">
+                      Vansh Ramani · Founder/CTO at RamAIn
+                    </span>
+                    <Badge variant="default" className="text-[10px]">
+                      Public · Inbox
+                    </Badge>
                   </div>
                   <div className="mt-1 text-xs text-slate-600">
-                    Bengaluru · Seed · AI &amp; B2B SaaS · Shared: IIT / TypeScript + LLM
+                    Bengaluru · Pre-Seed · AI &amp; B2B SaaS · Source: YC Directory
                   </div>
                 </div>
-                <div className="rounded-lg border border-teal-100 bg-teal-50/50 p-3 text-xs leading-relaxed text-slate-700">
-                  <span className="font-semibold text-teal-800">Facts verified:</span>{" "}
-                  Every claim in your draft highlights the exact CV or startup source ID
-                  before human approval unlocks sending.
+                <div className="rounded-lg border border-teal-100 bg-teal-50/60 p-3 text-xs leading-relaxed text-slate-700">
+                  <span className="font-semibold text-teal-900">Grounded Preview:</span>{" "}
+                  “Hi Vansh, I saw{" "}
+                  <mark className="rounded bg-teal-200/80 px-1 font-medium text-teal-950">
+                    RamAIn
+                  </mark>
+                  ’s autonomous{" "}
+                  <mark className="rounded bg-teal-200/80 px-1 font-medium text-teal-950">
+                    AI agents
+                  </mark>{" "}
+                  and built a{" "}
+                  <mark className="rounded bg-teal-200/80 px-1 font-medium text-teal-950">
+                    FastAPI + React
+                  </mark>{" "}
+                  workflow—open to a 15-min chat?”
                 </div>
                 <div className="flex items-center gap-2 text-xs text-slate-500">
                   <CheckCircle2 className="h-4 w-4 text-teal-700" />
