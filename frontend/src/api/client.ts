@@ -1,4 +1,6 @@
 import type {
+  AnalyticsSummaryResponse,
+  AuditEventItem,
   BulkGenerateResponse,
   DraftDetailResponse,
   DraftTemplate,
@@ -14,6 +16,9 @@ import type {
   QuestionnaireInput,
   RankedPersonRow,
   SendDraftResponse,
+  TrackerCardItem,
+  TrackerListResponse,
+  TrackerStage,
 } from "@/types/api";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
@@ -199,4 +204,20 @@ export const apiClient = {
       `/api/drafts/${encodeURIComponent(draftId)}/mark-sent`,
       { method: "POST" }
     ),
+
+  // Phase 6 — Outreach Tracker, Audit Trail & Analytics-Lite
+  getTracker: () => requestJson<TrackerListResponse>("/api/tracker"),
+  updateTrackerStage: (personId: string, stage: TrackerStage, note?: string) =>
+    requestJson<TrackerCardItem>(
+      `/api/tracker/${encodeURIComponent(personId)}/stage`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ stage, note: note || null }),
+      }
+    ),
+  getPersonEvents: (personId: string) =>
+    requestJson<AuditEventItem[]>(
+      `/api/tracker/${encodeURIComponent(personId)}/events`
+    ),
+  getAnalytics: () => requestJson<AnalyticsSummaryResponse>("/api/analytics"),
 };
