@@ -191,3 +191,105 @@ export interface PeopleQueryFilters {
   sendableOnly?: boolean;
   q?: string;
 }
+
+export type DraftTone = "professional" | "warm" | "concise" | "ambitious";
+export type DraftTemplate =
+  | "initial_outreach"
+  | "follow_up"
+  | "thank_you_after_call"
+  | "meeting_request"
+  | "referral_request";
+
+export type DraftStatus =
+  | "draft"
+  | "approved"
+  | "sent"
+  | "failed"
+  | "replied"
+  | "call_booked"
+  | "chat_done"
+  | "not_interested"
+  | "archived";
+
+export interface AllowedFact {
+  id: string;
+  owner: "student" | "founder" | "startup";
+  category: string;
+  text: string;
+  source: string;
+}
+
+export interface DraftRevision {
+  at: string;
+  reason: string;
+  subject: string;
+  body: string;
+  usedFactIds: string[];
+}
+
+export interface DraftDetailResponse {
+  id: string;
+  personId: string;
+  founderName: string;
+  founderRole: string;
+  startupName: string;
+  startupDomain: string;
+  startupCity: string;
+  intendedEmail: string | null;
+  emailStatus: string;
+  subject: string;
+  body: string;
+  cta: string;
+  wordCount: number;
+  usedFactIds: string[];
+  usedFacts: AllowedFact[];
+  allowedFacts: AllowedFact[];
+  sharedConnection: string;
+  sharedConnectionFactId: string | null;
+  generationMethod: "llm" | "template_fallback";
+  tone: DraftTone;
+  template: DraftTemplate;
+  status: DraftStatus;
+  regenCount: number;
+  resumeAttached: boolean;
+  resumeFilename: string | null;
+  validationPassed: boolean;
+  validationIssues: string[];
+  gmailComposeUrl: string;
+  mailtoUrl: string;
+  demoRecipient: string;
+  demoMode: boolean;
+  sentAt: string | null;
+  deliveredTo: string | null;
+  updatedAt: string;
+  history: DraftRevision[];
+}
+
+export interface DraftsListResponse {
+  demoMode: boolean;
+  testEmail: string;
+  dailySendCap: number;
+  sentToday: number;
+  items: DraftDetailResponse[];
+}
+
+export interface BulkGenerateResponse {
+  generatedCount: number;
+  skippedCount: number;
+  skippedReasons: string[];
+  drafts: DraftDetailResponse[];
+}
+
+export interface SendDraftResponse {
+  draft: DraftDetailResponse;
+  deliveryMethod: "smtp" | "compose_fallback";
+  actualRecipient: string;
+  intendedRecipient: string;
+  demoMode: boolean;
+  bannerNote: string;
+  gmailComposeUrl: string;
+  mailtoUrl: string;
+  sentToday: number;
+  dailySendCap: number;
+  smtpError: string | null;
+}
