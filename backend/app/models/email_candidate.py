@@ -18,7 +18,7 @@ def utc_now() -> datetime:
 
 
 EmailMethod = Literal["public_page", "pattern_guess"]
-EmailType = Literal["generic_inbox", "founder_personal"]
+EmailType = Literal["generic_inbox", "founder_personal", "team_personal"]
 EmailStatus = Literal[
     "public",
     "smtp_verified",

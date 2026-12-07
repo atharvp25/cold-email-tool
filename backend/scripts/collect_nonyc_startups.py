@@ -106,20 +106,41 @@ GENERIC_INBOX_PREFIXES = {
 
 
 def classify_email_type(public_email: str, founder_name: str = "") -> str:
-    """Classify a public email into `generic_inbox`, `founder_personal`, or `` (blank)."""
+    """Classify a public email into `generic_inbox`, `founder_personal`, `team_personal`, or ``."""
     addr = (public_email or "").strip().lower()
     if not addr or "@" not in addr:
         return ""
     local = addr.split("@", 1)[0].strip()
     if local in GENERIC_INBOX_PREFIXES:
         return "generic_inbox"
-    # Check if local part matches any generic prefix pattern like `hello-india` or `team.ai`
     base_token = re.split(r"[._+-]", local)[0]
     if base_token in GENERIC_INBOX_PREFIXES:
         return "generic_inbox"
-    # Personal name mailbox (founder or named team member on root domain)
-    _ = founder_name
-    return "founder_personal"
+
+    # Match strictly against the listed founder's name tokens to distinguish founder vs teammate
+    founder_tokens = [
+        re.sub(r"[^a-z]", "", part.lower())
+        for part in re.split(r"[\s._-]+", (founder_name or "").strip())
+        if len(re.sub(r"[^a-z]", "", part.lower())) >= 2
+    ]
+    local_parts = [p for p in re.split(r"[._+-]", local) if p]
+    if founder_tokens:
+        first = founder_tokens[0]
+        last = founder_tokens[-1] if len(founder_tokens) >= 2 else ""
+        founder_local_matches = {first}
+        if last:
+            founder_local_matches.update(
+                {
+                    f"{first}.{last}",
+                    f"{first}{last}",
+                    f"{first[0]}.{last}",
+                    f"{first}.{last[0]}",
+                    last,
+                }
+            )
+        if local in founder_local_matches or any(p == first for p in local_parts):
+            return "founder_personal"
+    return "team_personal"
 
 
 def inspect_company_site_with_city(

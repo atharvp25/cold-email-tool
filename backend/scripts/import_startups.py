@@ -104,7 +104,12 @@ class ImportValidationReport:
     people_upserted: int = 0
     public_emails_upserted: int = 0
     email_type_counts: dict[str, int] = field(
-        default_factory=lambda: {"generic_inbox": 0, "founder_personal": 0, "blank": 0}
+        default_factory=lambda: {
+            "generic_inbox": 0,
+            "founder_personal": 0,
+            "team_personal": 0,
+            "blank": 0,
+        }
     )
 
     def to_summary_dict(self) -> dict:
@@ -259,7 +264,7 @@ def validate_csv_rows(raw_rows: list[dict[str, str]]) -> ImportValidationReport:
                     RejectedRow(idx, name, domain, f"invalid_public_email:{raw_email}")
                 )
                 continue
-            if raw_email_type not in ("generic_inbox", "founder_personal"):
+            if raw_email_type not in ("generic_inbox", "founder_personal", "team_personal"):
                 report.rejected.append(
                     RejectedRow(
                         idx,
@@ -417,6 +422,8 @@ async def import_csv_to_mongo(csv_path: Path) -> ImportValidationReport:
                 typed_email_kind = (
                     "founder_personal"
                     if item.email_type == "founder_personal"
+                    else "team_personal"
+                    if item.email_type == "team_personal"
                     else "generic_inbox"
                 )
                 if cand is None:

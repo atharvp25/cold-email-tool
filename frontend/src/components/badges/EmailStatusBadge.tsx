@@ -3,9 +3,9 @@ import type { EmailBadgeSummary } from "@/types/api";
 
 export function formatEmailBadgeLabel(email: EmailBadgeSummary): string {
   if (email.status === "public") {
-    return email.emailType === "founder_personal"
-      ? "Public · Founder"
-      : "Public · Inbox";
+    if (email.emailType === "founder_personal") return "Public · Founder";
+    if (email.emailType === "team_personal") return "Public · Team";
+    return "Public · Inbox";
   }
   if (email.status === "smtp_verified") return "SMTP Checked";
   if (email.status === "guessed_mx_ok") return "Pattern Guess · MX OK";

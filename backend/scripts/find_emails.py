@@ -163,7 +163,8 @@ Generated at: `{now_iso}` by `backend/scripts/find_emails.py`
 | Founder Best Email Status | Count | Share | Provenance & Honesty Rule |
 | :--- | ---: | ---: | :--- |
 | `public` (total) | **{founder_best_status.get("public", 0)}** | {(founder_best_status.get("public", 0) / max(1, total_founders) * 100):.1f}% | Published on company's own domain + live MX |
-| ↳ `founder_personal` | {public_subtype_counts.get("founder_personal", 0)} | {(public_subtype_counts.get("founder_personal", 0) / max(1, total_founders) * 100):.1f}% | Named personal mailbox on root domain |
+| ↳ `founder_personal` | {public_subtype_counts.get("founder_personal", 0)} | {(public_subtype_counts.get("founder_personal", 0) / max(1, total_founders) * 100):.1f}% | Matches listed founder's own name on root domain |
+| ↳ `team_personal` | {public_subtype_counts.get("team_personal", 0)} | {(public_subtype_counts.get("team_personal", 0) / max(1, total_founders) * 100):.1f}% | Personal mailbox of another teammate / co-founder on root domain |
 | ↳ `generic_inbox` | {public_subtype_counts.get("generic_inbox", 0)} | {(public_subtype_counts.get("generic_inbox", 0) / max(1, total_founders) * 100):.1f}% | Role/team mailbox (`founders@`, `hello@`, `careers@`) |
 | `guessed_mx_ok` | **{founder_best_status.get("guessed_mx_ok", 0)}** | {(founder_best_status.get("guessed_mx_ok", 0) / max(1, total_founders) * 100):.1f}% | Pattern guess (`first@`, `first.last@`, etc.) on valid MX domain — **never labeled verified** |
 | `smtp_verified` | **{founder_best_status.get("smtp_verified", 0)}** | {(founder_best_status.get("smtp_verified", 0) / max(1, total_founders) * 100):.1f}% | Non-catch-all `250` on `RCPT TO` via `smtp_check.py` |
@@ -178,10 +179,10 @@ Generated at: `{now_iso}` by `backend/scripts/find_emails.py`
 
 | Stage / Tool | Cash Cost (per 1,000) | Compute / Human Time (per 1,000) | Rate & Technical Limits |
 | :--- | :--- | :--- | :--- |
-| Public website & directory crawl (`collect_startups.py`) | **$0.00 (₹0)** | `TODO_MEASURE` (~35–45 min polite crawl + manual spot-check time: `TODO_MEASURE`) | Polite `0.2s` delay/request + `robots.txt` blocks on login-gated sites |
+| Public website & directory crawl (`collect_startups.py`) | **$0.00 (₹0)** | `NOT MEASURED` (~60–75 min polite crawl + manual spot-check time: `NOT MEASURED`) | Polite `0.2s` delay/request + `robots.txt` blocks on login-gated sites |
 | Pattern generation + DNS MX (`find_emails.py` + `dnspython`) | **$0.00 (₹0)** | **{extrapolated_1k_min:.2f} min** automated (`{sec_per_founder:.3f}s × 1,000`) | Public UDP/53 DNS resolver rate limits (~50–100 qps); cached per domain |
-| Optional SMTP `RCPT TO` (`smtp_check.py`) | **$0.00 (₹0)** | `TODO_MEASURE` (requires residential/VPS unblocked Port 25; polite `1.5s`/probe ≈ 25+ min/1,000) | Port 25 blocked on Render/cloud & most Indian ISPs; Google Workspace/M365 often catch-all or greylist |
-| Manual human review of top matches before approval | **$0.00 (₹0)** | `TODO_MEASURE` (student review minutes per 1,000 / per 20 daily cap) | Enforced `DAILY_SEND_CAP` (`20/day`) + mandatory per-draft human approval |
+| Optional SMTP `RCPT TO` (`smtp_check.py`) | **$0.00 (₹0)** | `NOT MEASURED` (3-domain sample run locally; full 1,000 at `1.5s`/probe ≈ 25+ min) | Port 25 blocked on Render/cloud & most Indian ISPs; Google Workspace/M365 often catch-all or greylist |
+| Manual human review of top matches before approval | **$0.00 (₹0)** | `NOT MEASURED` (student review minutes per 1,000 / per 20 daily cap) | Enforced `DAILY_SEND_CAP` (`20/day`) + mandatory per-draft human approval |
 """
 
     report_path.parent.mkdir(parents=True, exist_ok=True)
