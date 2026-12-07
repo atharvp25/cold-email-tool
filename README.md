@@ -20,8 +20,14 @@ make dev
 
 ### Option B: Local Native Run (No Docker Needed)
 ```powershell
+# 0. Create local env file (from repo root)
+Copy-Item .env.example .env
+
 # Terminal 1 — Backend (Python 3.11 + MongoDB on 127.0.0.1:27017)
 cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m scripts.import_startups --csv ..\data\startups.csv
 .\.venv\Scripts\python.exe -m scripts.find_emails --report ..\reports\email_report.md
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
@@ -31,6 +37,7 @@ cd frontend
 npm install
 npm run dev
 ```
+*(On macOS/Linux, use `.venv/bin/python` instead of `.\.venv\Scripts\python.exe`.)*
 
 ### How to Test With ZERO API Keys
 Set `LLM_PROVIDER=template` (or simply leave `LLM_API_KEY` empty with `LLM_PROVIDER=auto`) in `.env`:
