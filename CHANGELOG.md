@@ -2,6 +2,18 @@
 
 All notable changes to **FirstNote** (Indian startup founder outreach tool for students) are documented in this file.
 
+## [0.3.0-phase5] — 2026-12-06
+
+### Added (Phase 4 — Founder Email Discovery & Measured Report)
+- Built `email_finder.py` and `scripts/find_emails.py` preserving published domain emails (`public`), generating 5 pattern candidates (`first@`, `first.last@`, `firstlast@`, `f.last@`, `first.l@`) flagged `pattern_guess`, checking RFC syntax + live DNS MX (`dnspython`), and writing `reports/email_report.md` (`82/83 = 98.8%` usable, `0.097s/founder`).
+- Built `scripts/smtp_check.py` for optional local Port-25 `RCPT TO` + catch-all probing without ever sending a message body (`3` real `smtp_verified` addresses confirmed; records `unknown` honestly whenever Port 25 is blocked).
+
+### Added (Phase 5 — Fact-Grounded Drafts, Validator & Demo-Safe Mailer)
+- Built `fact_validator.py` enforcing closed-world `usedFactIds`, `<= 120` words, grounded numbers/colleges/companies, single shared connection, 15-20 min chat ask, startup specificity, and zero AI/flattery clichés.
+- Built `draft_generator.py` passing ONLY allowed facts JSON to `llm.generate`, retrying once on validator failure, and falling back deterministically across 5 templates × 4 tones.
+- Built `mailer.py` + `/api/drafts` enforcing explicit human approval, `DAILY_SEND_CAP`, `DEMO_MODE=true` redirection to `TEST_EMAIL`, CV attachment reference, `aiosmtplib` delivery, and safe Gmail/`mailto:` compose + `Mark as Sent` fallback.
+- Built bulk founder selection with cancellable progress bar in `PeoplePage.tsx` and the 3-pane `DraftsPage.tsx` with `FactHighlightPreview.tsx` and keyboard shortcuts (`Alt+↑/↓`, `Alt+Enter`).
+
 ## [0.2.0-phase3] — 2026-12-06
 
 ### Added (Dataset v2 — `email_type` & Non-YC Indian Startups)

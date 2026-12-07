@@ -92,16 +92,22 @@ cold-email-tool/
 │   │   │   ├── mongo.py       # Async Motor + Beanie initialization and demo user bootstrap
 │   │   │   └── indexes.py     # Inspects and verifies MongoDB indexes across all 8 collections
 │   │   ├── models/            # Beanie Document classes (users, profiles, startups, people, emailCandidates, drafts, events, notes)
-│   │   ├── schemas/           # Strict Pydantic schemas (common.py, profile.py, people.py)
-│   │   ├── routers/           # Thin HTTP route handlers (health.py, auth.py, profile.py, people.py)
+│   │   ├── schemas/           # Strict Pydantic schemas (common.py, profile.py, people.py, drafts.py)
+│   │   ├── routers/           # Thin HTTP route handlers (health.py, auth.py, profile.py, people.py, drafts.py)
 │   │   ├── services/
-│   │   │   ├── resume_parser.py # PDF/DOCX text extractor + LLM structured parser + regex fallback
-│   │   │   └── matching.py      # Deterministic 100-pt founder ranking engine (zero LLM)
+│   │   │   ├── resume_parser.py   # PDF/DOCX text extractor + LLM structured parser + regex fallback
+│   │   │   ├── matching.py        # Deterministic 100-pt founder ranking engine (zero LLM)
+│   │   │   ├── email_finder.py    # Pattern generator + cached dnspython MX lookup
+│   │   │   ├── fact_validator.py  # Rejects unknown IDs, >120w, ungrounded numbers/colleges, AI slop
+│   │   │   ├── draft_generator.py # Allowed-fact-only LLM generator (1 retry -> template fallback)
+│   │   │   └── mailer.py          # Approval gate + daily cap + DEMO_MODE redirect + aiosmtplib
 │   │   └── llm/               # Unified llm.generate(prompt, schema) across Groq, Ollama, and templates
 │   ├── scripts/
 │   │   ├── collect_startups.py       # Polite robots.txt-checking collector for YC Indian startups
 │   │   ├── collect_nonyc_startups.py # Polite collector for Peak XV & Stellaris non-YC Indian startups + email_type
 │   │   ├── import_startups.py        # Validates CSV, deduplicates domains, rejects LinkedIn, seeds MongoDB
+│   │   ├── find_emails.py            # Phase 4 DNS MX email discovery + measured reports/email_report.md
+│   │   ├── smtp_check.py             # Optional polite Port-25 RCPT TO & catch-all probe (never sends body)
 │   │   └── secret_scan.py            # Blocks leaked keys, .env files, or personal CVs before git push
 │   └── tests/                 # Pytest suite (demo guard, CSV validation, resume parser, 100-pt matching)
 ├── frontend/
