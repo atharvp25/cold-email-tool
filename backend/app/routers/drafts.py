@@ -16,6 +16,7 @@ from app.core.demo_mode import (
     build_safe_compose_links,
     enforce_demo_recipient,
 )
+from app.core.security import verify_access_token
 from app.db.mongo import ensure_demo_user
 from app.models import (
     DraftDocument,
@@ -48,7 +49,11 @@ from app.services.mailer import (
 )
 from app.services.matching import USABLE_EMAIL_STATUSES, select_best_email
 
-router = APIRouter(prefix="/api/drafts", tags=["drafts"])
+router = APIRouter(
+    prefix="/api/drafts",
+    tags=["drafts"],
+    dependencies=[Depends(verify_access_token)],
+)
 
 
 def _utc_now() -> datetime:

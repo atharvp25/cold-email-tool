@@ -8,8 +8,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from beanie import PydanticObjectId
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.core.security import verify_access_token
 from app.db.mongo import ensure_demo_user
 from app.models import (
     DraftDocument,
@@ -28,7 +29,11 @@ from app.schemas.tracker import (
 from app.services.analytics import REPLIED_OR_LATER_STAGES, normalize_stage
 from app.services.matching import select_best_email
 
-router = APIRouter(prefix="/api/tracker", tags=["tracker"])
+router = APIRouter(
+    prefix="/api/tracker",
+    tags=["tracker"],
+    dependencies=[Depends(verify_access_token)],
+)
 
 STAGE_TO_DRAFT_STATUS = {
     "new": "draft",
