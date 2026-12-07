@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: firstnote-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: DEMO_MODE
+        value: "true"
+      - key: TEST_EMAIL
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DAILY_SEND_CAP
+        value: "20"
+      - key: MONGODB_URL
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: "firstnote"
+      - key: LLM_PROVIDER
+        value: "auto"
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: "https://api.groq.com/openai/v1"
+      - key: LLM_MODEL
+        value: "openai/gpt-oss-120b"
+      - key: CORS_ORIGINS
+        sync: false
+

@@ -2,6 +2,21 @@
 
 All notable changes to **FirstNote** (Indian startup founder outreach tool for students) are documented in this file.
 
+## [0.1.0-submission] — 2026-12-07
+
+### Added (Phase 6 — 9-Stage Tracker, Audit Trail & Analytics-Lite)
+- Added `/api/tracker` (`GET`, `PATCH /{person_id}/stage`, `GET /{person_id}/events`) and `/api/analytics` (`sent`, `replied`, `replyRatePct`, due reminders, and `bestConnectionType` breakdown).
+- Built `TrackerPage.tsx` with 9 Kanban columns (`New`, `Drafted`, `Approved`, `Sent`, `Replied`, `Call booked`, `Chat done`, `Not interested`, `Archived`), manual `Mark Replied` button, and `AuditTrailPanel.tsx`.
+- Added unit tests in `backend/tests/test_tracker_analytics.py` and `frontend/src/features/tracker/__tests__/trackerAnalytics.test.ts`.
+
+### Added (Phase 7 — UI Quality, Responsiveness & Diagnostics)
+- Added tablet/mobile slide-over navigation drawer in `AppShell`, `Sidebar`, and `TopBar`.
+- Upgraded `SettingsPage.tsx` with shared `APP_PASSWORD` verification and live MongoDB index coverage table across all 8 collections; upgraded `LandingPage.tsx` preview with real grounded fact highlights.
+
+### Added (Phase 8 — Deployment Blueprints & Submission Write-Up)
+- Added free-tier deployment configs: `render.yaml` (Render Free), `frontend/vercel.json`, and `frontend/netlify.toml`.
+- Authored `docs/METHODOLOGY_DRAFT.md` (all 9 required sections in exact order with real measured numbers), `docs/SUBMISSION_NOTES.md`, `docs/KNOWN_LIMITATIONS.md`, and final `README.md` with 5-minute demo script and What-is-Real-vs-Demo table.
+
 ## [0.3.0-phase5] — 2026-12-06
 
 ### Added (Phase 4 — Founder Email Discovery & Measured Report)
