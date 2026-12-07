@@ -51,3 +51,24 @@ def test_health_and_login_remain_public_and_valid_token_passes_gate() -> None:
     token = create_access_token()
     assert token.startswith("fn_")
 
+
+def test_every_openapi_api_route_except_health_and_login_requires_auth() -> None:
+    import re
+
+    test_app = _make_auth_test_app()
+    client = TestClient(test_app)
+    exempt = {("/api/health", "GET"), ("/api/auth/login", "POST")}
+    checked = 0
+    for path, ops in test_app.openapi()["paths"].items():
+        if not path.startswith("/api"):
+            continue
+        for method in ops:
+            verb = method.upper()
+            if verb in {"HEAD", "OPTIONS"} or (path, verb) in exempt:
+                continue
+            url = re.sub(r"\{[^}]+\}", "507f1f77bcf86cd799439011", path)
+            resp = client.request(verb, url)
+            assert resp.status_code == 401, f"{verb} {path} returned {resp.status_code} without auth"
+            checked += 1
+    assert checked >= 25
+

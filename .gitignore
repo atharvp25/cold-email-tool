@@ -32,6 +32,7 @@ samples/
 uploads/
 backend/uploads/
 *.pdf
+!data/sample_cv/sample_student_cv.pdf
 *.docx
 *.log
 npm-debug.log*

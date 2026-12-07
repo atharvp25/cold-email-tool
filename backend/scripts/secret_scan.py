@@ -18,6 +18,7 @@ SECRET_PATTERNS = [
 ]
 
 FORBIDDEN_TRACKED_FILES = {".env", ".env.local", ".env.production"}
+ALLOWED_SAMPLE_DOCS = {"data/sample_cv/sample_student_cv.pdf"}
 
 
 def scan_repository(repo_root: Path) -> list[str]:
@@ -39,6 +40,8 @@ def scan_repository(repo_root: Path) -> list[str]:
             findings.append(f"FORBIDDEN_FILE: {rel_clean} is tracked by Git!")
             continue
         if path.suffix.lower() in {".pdf", ".docx"}:
+            if rel_clean.replace("\\", "/") in ALLOWED_SAMPLE_DOCS:
+                continue
             findings.append(f"PERSONAL_DOC: {rel_clean} (PDF/DOCX CV must not be tracked)")
             continue
         if not path.is_file():
