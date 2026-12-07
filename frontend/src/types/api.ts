@@ -293,3 +293,73 @@ export interface SendDraftResponse {
   dailySendCap: number;
   smtpError: string | null;
 }
+
+export type TrackerStage =
+  | "new"
+  | "drafted"
+  | "approved"
+  | "sent"
+  | "replied"
+  | "call_booked"
+  | "chat_done"
+  | "not_interested"
+  | "archived";
+
+export interface TrackerCardItem {
+  personId: string;
+  founderName: string;
+  founderRole: string;
+  startupName: string;
+  startupDomain: string;
+  startupCity: string;
+  stage: TrackerStage;
+  draftId: string | null;
+  draftSubject: string | null;
+  sharedConnection: string;
+  emailAddress: string | null;
+  emailStatus: string;
+  latestNote: string | null;
+  nextReminderAt: string | null;
+  reminderOverdue: boolean;
+  eventCount: number;
+  sentAt: string | null;
+  repliedAt: string | null;
+  updatedAt: string;
+}
+
+export interface TrackerListResponse {
+  stages: TrackerStage[];
+  totalTracked: number;
+  dueRemindersCount: number;
+  items: TrackerCardItem[];
+}
+
+export interface AuditEventItem {
+  id: string;
+  draftId: string | null;
+  personId: string | null;
+  type: string;
+  at: string;
+  detail: Record<string, unknown>;
+}
+
+export interface ConnectionPerformanceItem {
+  connectionType: string;
+  sent: number;
+  replied: number;
+  replyRatePct: number;
+}
+
+export interface AnalyticsSummaryResponse {
+  totalTracked: number;
+  draftedCount: number;
+  approvedCount: number;
+  sentCount: number;
+  repliedCount: number;
+  callBookedCount: number;
+  replyRatePct: number;
+  dueRemindersCount: number;
+  bestConnectionType: string | null;
+  stageCounts: Record<string, number>;
+  connectionPerformance: ConnectionPerformanceItem[];
+}
