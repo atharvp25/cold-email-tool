@@ -1,4 +1,9 @@
 import type {
+  BulkGenerateResponse,
+  DraftDetailResponse,
+  DraftTemplate,
+  DraftTone,
+  DraftsListResponse,
   HealthResponse,
   LoginResponse,
   NoteItemResponse,
@@ -8,6 +13,7 @@ import type {
   ProfileResponse,
   QuestionnaireInput,
   RankedPersonRow,
+  SendDraftResponse,
 } from "@/types/api";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
@@ -144,4 +150,53 @@ export const apiClient = {
     requestJson<void>(`/api/people/notes/${encodeURIComponent(noteId)}`, {
       method: "DELETE",
     }),
+
+  // Phase 5 — Fact-Grounded Drafts & Demo-Safe Mailer
+  listDrafts: () => requestJson<DraftsListResponse>("/api/drafts"),
+  getDraft: (draftId: string) =>
+    requestJson<DraftDetailResponse>(`/api/drafts/${encodeURIComponent(draftId)}`),
+  generateDrafts: (payload: {
+    personIds: string[];
+    template?: DraftTemplate;
+    tone?: DraftTone;
+    resumeAttached?: boolean;
+  }) =>
+    requestJson<BulkGenerateResponse>("/api/drafts/generate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  editDraft: (
+    draftId: string,
+    payload: { subject?: string; body?: string; resumeAttached?: boolean }
+  ) =>
+    requestJson<DraftDetailResponse>(`/api/drafts/${encodeURIComponent(draftId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  regenerateDraft: (
+    draftId: string,
+    payload: { template?: DraftTemplate; tone?: DraftTone }
+  ) =>
+    requestJson<DraftDetailResponse>(
+      `/api/drafts/${encodeURIComponent(draftId)}/regenerate`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+  approveDraft: (draftId: string) =>
+    requestJson<DraftDetailResponse>(
+      `/api/drafts/${encodeURIComponent(draftId)}/approve`,
+      { method: "POST" }
+    ),
+  sendDraft: (draftId: string) =>
+    requestJson<SendDraftResponse>(
+      `/api/drafts/${encodeURIComponent(draftId)}/send`,
+      { method: "POST" }
+    ),
+  markDraftSent: (draftId: string) =>
+    requestJson<DraftDetailResponse>(
+      `/api/drafts/${encodeURIComponent(draftId)}/mark-sent`,
+      { method: "POST" }
+    ),
 };
