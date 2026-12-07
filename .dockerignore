@@ -1,0 +1,33 @@
+# Version control & local secrets
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Dependencies & caches
+node_modules
+**/node_modules
+.venv
+**/.venv
+__pycache__
+**/__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+frontend/dist
+frontend/tsconfig.tsbuildinfo
+
+# Personal CVs, uploads, logs, and local scratch
+samples
+samples/
+uploads
+backend/uploads
+*.pdf
+*.docx
+*.log
+dump
+*.bson
+*.archive
+

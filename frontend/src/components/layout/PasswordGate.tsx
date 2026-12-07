@@ -140,3 +140,4 @@ export function PasswordGate({ children }: PasswordGateProps) {
     </div>
   );
 }
+

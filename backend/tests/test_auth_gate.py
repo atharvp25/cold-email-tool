@@ -50,3 +50,4 @@ def test_health_and_login_remain_public_and_valid_token_passes_gate() -> None:
 
     token = create_access_token()
     assert token.startswith("fn_")
+

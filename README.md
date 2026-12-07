@@ -47,20 +47,20 @@ Set `LLM_PROVIDER=template` (or simply leave `LLM_API_KEY` empty with `LLM_PROVI
 
 ---
 
-## Free-Tier Deployment Guide (Atlas M0 + Render Free + Vercel/Netlify)
+## Free-Tier Single-Container Deployment (Render Free + MongoDB Atlas M0)
+
+FirstNote ships with a root multi-stage [`Dockerfile`](Dockerfile) and [`render.yaml`](render.yaml) that build the React frontend and serve both `/api/*` and the SPA from a single FastAPI container (same origin -> **no CORS or separate frontend host needed**).
 
 1. **Database (MongoDB Atlas M0 — Free)**:
-   - Create a free M0 cluster, add a database user, allow Render/all IPv4 (`0.0.0.0/0`) for free-tier dynamic Render IPs, and copy the `mongodb+srv://...` connection string.
+   - Create a free M0 cluster, add a database user, allow Render/all IPv4 (`0.0.0.0/0`), and copy the `mongodb+srv://...` connection string.
    - Seed Atlas once from your laptop (`MONGODB_URL=<atlas_uri> python -m scripts.import_startups --csv ../data/startups.csv` and `python -m scripts.find_emails`).
-2. **Backend (Render Free — [`render.yaml`](render.yaml))**:
-   - Connect your GitHub repo to Render using `render.yaml` (`rootDir: backend`, `healthCheckPath: /api/health`).
-   - Set env vars **only in the Render Dashboard** (never commit secrets): `MONGODB_URL`, `DEMO_MODE=true`, `TEST_EMAIL`, `APP_PASSWORD`, `CORS_ORIGINS=https://<your-frontend-domain>`, and optionally `LLM_API_KEY` (Groq free tier).
+2. **Web Service (Render Free — [`render.yaml`](render.yaml))**:
+   - Connect your GitHub repo on Render -> **New Blueprint** (or **New Web Service** -> Runtime: **Docker**, Dockerfile Path: `./Dockerfile`).
+   - Set env vars **only in the Render Dashboard** (never commit secrets): `MONGODB_URL`, `DEMO_MODE=true`, `TEST_EMAIL`, `APP_PASSWORD`, and optionally `LLM_API_KEY` (Groq free tier).
    - **Hosted Send Path**: Render Free blocks outbound SMTP ports (`25`/`465`/`587`), so in production FirstNote returns the prefilled **"Open in Gmail (Demo Safe)"** link (redirected strictly to `TEST_EMAIL` in `DEMO_MODE`) plus **"Mark as Sent"**.
    - **Cold Starts**: Render Free sleeps after 15 minutes of inactivity (~30s first load); the top bar displays a wakeup notice automatically.
-3. **Frontend (Vercel [`frontend/vercel.json`](frontend/vercel.json) or Netlify [`frontend/netlify.toml`](frontend/netlify.toml))**:
-   - Set Root Directory to `frontend`, Build Command `npm run build`, Output Directory `dist`.
-   - Add env var `VITE_API_BASE_URL=https://<your-render-service>.onrender.com`.
-   - Copy the deployed frontend origin back into Render's `CORS_ORIGINS`.
+
+*(Optional split-host deploy blueprints [`frontend/vercel.json`](frontend/vercel.json) and [`frontend/netlify.toml`](frontend/netlify.toml) also remain available if you ever host the frontend separately.)*
 
 ---
 
