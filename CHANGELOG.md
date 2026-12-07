@@ -33,7 +33,7 @@ All notable changes to **FirstNote** (Indian startup founder outreach tool for s
 
 ### Added (Dataset v2 — `email_type` & Non-YC Indian Startups)
 - Added `email_type` (`generic_inbox` | `founder_personal` | blank) to `data/startups.csv` and `EmailCandidateDocument`.
-- Collected 18 verified non-YC Indian startups from Stellaris Venture Partners and Peak XV Partners public portfolios (`robots.txt`-checked, zero YC overlap), bringing `data/startups.csv` to **83 startups** (`34 generic_inbox`, `8 founder_personal`, `41 blank`).
+- Collected 18 verified non-YC Indian startups from Stellaris Venture Partners public portfolio (`robots.txt`-checked, zero YC overlap), bringing `data/startups.csv` to **83 startups** (`34 generic_inbox`, `4 founder_personal`, `4 team_personal`, `41 blank`).
 
 ### Added (Phase 2 — User Background & Fact Confirmation Gate)
 - Built `resume_parser.py` (`pypdf` + `python-docx` including tables) with `llm.generate(prompt, schema)` structured extraction and transparent regex/section fallback.

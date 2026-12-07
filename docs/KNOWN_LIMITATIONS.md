@@ -19,8 +19,8 @@ This document records every technical limitation, operational constraint, and in
   3. Match incoming `In-Reply-To` / `References` against stored `draft.messageId` (ignoring auto-responders where `Auto-Submitted != no` or `Precedence: bulk/auto_reply`), transition the draft & tracker stage to `replied`, set `repliedAt`, and log an immutable `EventDocument(type="reply_detected_imap")`.
 
 ## 4. Dataset Coverage & Freshness
-- `data/startups.csv` currently holds **83** real Indian startups (`65` YC + `18` Stellaris VP / Peak XV) verified on `2026-12-06`. Because startups change domains, raise rounds, or close careers pages over time, `matching.py` applies explicit freshness penalties (`-3` at >180 days, `-6` at >365 days), and refreshing requires re-running the collector/importer (`make seed && make emails`).
-- `team_size` and founder `education` / `past_companies` are frequently omitted on VC portfolio pages (e.g., Stellaris & Peak XV detail pages list founder names without full alumni bios), so those fields remain honestly empty (`null` / `[]`) rather than being scraped from LinkedIn or invented.
+- `data/startups.csv` currently holds **83** real Indian startups (`65` YC + `18` Stellaris VP) verified on `2026-12-06`. Because startups change domains, raise rounds, or close careers pages over time, `matching.py` applies explicit freshness penalties (`-3` at >180 days, `-6` at >365 days), and refreshing requires re-running the collector/importer (`make seed && make emails`).
+- `team_size` and founder `education` / `past_companies` are frequently omitted on VC portfolio pages (e.g., Stellaris VP detail pages list founder names without full alumni bios), so `55/83` founders lack `education` and `63/83` lack `past_companies`, kept honestly empty (`null` / `[]`) rather than scraped from LinkedIn or invented.
 
 ## 5. Free-Tier Infrastructure & Auth Scope
 - **Render free tier cold starts**: After 15 minutes of inactivity, the first API request can take ~25–45 seconds; the top bar shows an explicit cold-start wakeup status.

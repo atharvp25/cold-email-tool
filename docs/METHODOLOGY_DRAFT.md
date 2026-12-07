@@ -18,24 +18,24 @@ FirstNote was built around one core constraint: **cold outreach for an engineeri
 - **Compliance & `robots.txt` discipline**:
   - LinkedIn (`linkedin.com`) and login-gated databases (`crunchbase.com`, `pitchbook.com`, `tracxn.com`) are strictly forbidden and rejected at import time by `backend/scripts/import_startups.py`.
   - Both collector scripts (`collect_startups.py` and `collect_nonyc_startups.py`) parse each target domain's `robots.txt` with `urllib.robotparser.RobotFileParser` before every HTTP request. This check caught that `ycombinator.com/robots.txt` disallows `/companies?*` query URLs while allowing canonical `/companies/<slug>` profile pages under `Allow: /`.
-  - Non-YC Indian startups were collected from Stellaris Venture Partners (`stellarisvp.com/portfolio/*`) and Peak XV Partners (`peakxv.com/companies/*`), cross-checked against all YC domains to ensure zero overlap.
+  - Non-YC Indian startups were collected from Stellaris Venture Partners (`stellarisvp.com/portfolio/*`), cross-checked against all YC domains to ensure zero overlap.
 - **Final measured dataset (`data/startups.csv`)**:
-  - **83 unique-domain Indian startups** (`65` from YC canonical profiles + `18` non-YC from Stellaris VP & Peak XV public portfolios; `0` rows rejected on final import).
+  - **83 unique-domain Indian startups** (`65` from YC canonical profiles + `18` non-YC from Stellaris VP Portfolio; `0` rows rejected on final import).
   - During collection, unreachable sites (`10`), oversized/non-India listings (`7`), and app-store redirects (`play.google.com`) were dropped automatically, and HTML-escaped junk addresses (`1-hello@`, `u003erefunds@`, `customer.support@`, `service@`) were caught during manual inspection and cleaned out.
-  - Every row includes an explicit `email_type` classification: **`34` `generic_inbox`**, **`8` `founder_personal`**, and **`41` `blank`** (never guessed inside `startups.csv`).
+  - Every row includes an explicit `email_type` classification: **`34` `generic_inbox`**, **`4` `founder_personal`** (matching the listed founder's own name), **`4` `team_personal`** (personal mailbox of another teammate/co-founder on the company domain), and **`41` `blank`** (never guessed inside `startups.csv`).
   - `[ME: confirm your personal spot-check notes from inspecting the 10 random rows and any manual edits you made.]`
 
 ## Email-finding method
 
 Implemented in `backend/app/services/email_finder.py`, `backend/scripts/find_emails.py`, and `backend/scripts/smtp_check.py`:
 
-1. **Published page email first (`status="public"`)**: If the company's own public website (`/`, `/about`, `/contact`, `/careers`) publishes an address on its root domain and the domain has live DNS MX records, keep it as `method="public_page"`, `status="public"`, tagged with `emailType` (`founder_personal` vs `generic_inbox`).
+1. **Published page email first (`status="public"`)**: If the company's own public website (`/`, `/about`, `/contact`, `/careers`) publishes an address on its root domain and the domain has live DNS MX records, keep it as `method="public_page"`, `status="public"`, tagged with `emailType` (`founder_personal`, `team_personal`, or `generic_inbox`).
 2. **Pattern generation (`method="pattern_guess"`)**: For the remaining founders without a published email, generate up to 5 standard patterns on the company's root domain: `first@`, `first.last@`, `firstlast@`, `f.last@`, `first.l@` (single-name founders generate only `first@` so invalid dotted addresses never occur).
 3. **Syntax + live DNS MX (`dnspython`)**: Verify RFC-lite syntax and resolve live DNS `MX` records (rejecting RFC 7505 Null MX `0 .` and `NXDOMAIN`). Valid-MX guesses receive `status="guessed_mx_ok"` and are displayed in the UI as **`Pattern Guess · MX OK`** — never labeled "verified".
 4. **Optional local Port-25 `RCPT TO` probe (`smtp_check.py`)**: Run separately only when outbound TCP Port 25 is open, using polite `1.5s` delays, testing a random non-existent address first to detect catch-all servers (`status="catch_all"`), and issuing `EHLO` -> `MAIL FROM:<>` -> `RCPT TO` -> `QUIT` without ever sending `DATA` or an email body. When Port 25 is blocked, the script records `smtp=None` honestly.
 5. **Measured results (`reports/email_report.md`)**:
-   - **83** founders processed in **8.08 seconds** (**`0.097s / founder`**).
-   - **`82 / 83` (`98.8%`)** usable email candidates: **`42` `public`** (`8 founder_personal` + `34 generic_inbox`), **`3` `smtp_verified`** (from a polite 3-domain local Port-25 sample that also rejected `12` invalid variants via `550`), **`37` `guessed_mx_ok`**, and **`1` `invalid`** (domain lacked valid MX).
+   - **83** founders processed in **12.90 seconds** (**`0.155s / founder`** on latest re-run; `8.08s` / `0.097s` on warm DNS cache).
+   - **`82 / 83` (`98.8%`)** usable email candidates: **`42` `public`** (`4 founder_personal`, `4 team_personal`, `34 generic_inbox`), **`3` `smtp_verified`** (from a polite 3-domain local Port-25 sample that also rejected `12` invalid variants via `550`), **`37` `guessed_mx_ok`**, and **`1` `invalid`** (domain lacked valid MX).
    - `[ME: confirm whether you ran smtp_check.py across additional domains on your local network and update counts if re-run.]`
 
 ## Matching and personalisation
@@ -51,14 +51,14 @@ Implemented in `backend/app/services/email_finder.py`, `backend/scripts/find_ema
 - **Fact-grounded personalisation (`draft_generator.py` + `fact_validator.py`)**:
   - Draft generation takes **only** the closed JSON list of `AllowedFact` objects (never raw resume text) and enforces a strict Pydantic `DraftLLMOutput` schema (`subject`, `body`, `usedFactIds`, `sharedConnectionFactId`, `cta`).
   - `fact_validator.py` rejects unknown fact IDs, hallucinated numbers/colleges/employers, bodies over `120` words, missing `15–20 min` low-friction asks, missing startup specificity, AI branding, flattery clichés, and false familiarity. On failure it retries once with exact validator feedback, then falls back to deterministic templates across 5 templates × 4 tones.
-  - Tested live on `[ME: confirm using your own CV / samples/SDE_Resume_NOV.pdf]`: parsed cleanly via Groq LLM (`method="llm"`), ranked 83 startups (`82` sendable), and generated `70/120`-word validated drafts citing 6 real `usedFactIds`.
+  - Tested live on `[ME: confirm using your own CV / samples/SDE_Resume_NOV.pdf]`: parsed cleanly via Groq LLM (`method="llm"`), ranked 83 startups (`82` sendable), and generated 3 validated drafts (`2/3` passed live Groq LLM directly at `61` and `79` words; 3rd cleanly used deterministic template fallback at `64` words).
 
 ## Tools and AI used
 
 - **Coding & architecture assistance**: Built interactively with Antigravity AI coding assistant (using Gemini models) across Phases 0–8 for boilerplate generation, FastAPI/React component authoring, collector/validator scripts, and pytest/Vitest test writing.
 - **What was hand-checked vs AI-generated**:
   - **AI-assisted**: Initial FastAPI/Beanie models, React/Tailwind UI views, regex/heuristic parsers, unit test scaffolding, and documentation drafts.
-  - **Verified / hand-checked**: Live `robots.txt` rules on YC/Peak XV/Stellaris; caught and cleaned real-world HTML scraping artifacts (`play.google.com` redirect, `u003erefunds@`, `1-hello@`, `customer.support@`, `service@`, multi-line Stellaris founder names); queried live Groq `/models` when `llama-3.3-70b-versatile` returned `404` and updated to active `openai/gpt-oss-120b`; verified `pytest` (`26 passed`), `vitest` (`8 passed`), `tsc -b && vite build`, `secret_scan.py`, and live CV -> draft -> demo-redirect flow.
+  - **Verified / hand-checked**: Live `robots.txt` rules on YC and Stellaris VP; caught and cleaned real-world HTML scraping artifacts (`play.google.com` redirect, `u003erefunds@`, `1-hello@`, `customer.support@`, `service@`, multi-line Stellaris founder names); separated non-founder personal emails into `team_personal`; queried live Groq `/models` when `llama-3.3-70b-versatile` returned `404` and updated to active `openai/gpt-oss-120b`; verified `pytest` (`31 passed`), `vitest` (`8 passed`), `tsc --noEmit`, `vite build`, `secret_scan.py`, and live CV -> draft -> wire SMTP demo-redirect flow.
   - `[ME: add any manual checks you performed in the browser UI, your own spot-check impressions, and whether you edited any generated code directly.]`
 - **Runtime LLM inside the app**: Single interface `llm.generate(prompt, schema)` supporting Groq free tier (`openai/gpt-oss-120b`), local Ollama (`llama3.2:3b`), and zero-key deterministic fallback (`template_fallback`).
 
@@ -77,7 +77,7 @@ Every tool and service used in FirstNote is **$0.00 (₹0)** on free/open-source
 | Cost Component | Cash Cost (83 Founders) | Cash Cost (per 1,000 Founders) | Time / Operational Limit |
 | :--- | :--- | :--- | :--- |
 | Public startup collection (`httpx` + `robotparser`) | `$0.00` | `$0.00` | ~6 min for 83 (~60–75 min polite crawl per 1,000 + `[ME: manual spot-check minutes]`) |
-| Email patterns + DNS MX (`dnspython`) | `$0.00` | `$0.00` | Measured **`0.097s/founder`** (`1.62 min` automated per 1,000) |
+| Email patterns + DNS MX (`dnspython`) | `$0.00` | `$0.00` | Measured **`0.155s/founder`** (`2.59 min` automated per 1,000; `0.097s` warm cache) |
 | Optional Port-25 `RCPT TO` (`smtp_check.py`) | `$0.00` | `$0.00` | Polite `1.5s`/probe (`~25+ min`/1,000; requires unblocked Port 25) |
 | LLM parsing & drafting (Groq free tier / Ollama / Template) | `$0.00` | `$0.00` | Groq free-tier RPM/RPD limits; automatic 429 retry + zero-key template fallback |
 | Hosting (Vercel/Netlify + Render Free + Atlas M0) | `$0.00` | `$0.00` | Atlas M0 `512 MB` storage; Render free cold starts (~30s) & blocked outbound SMTP |
