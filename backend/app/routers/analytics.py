@@ -4,13 +4,18 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from app.core.security import verify_access_token
 from app.routers.tracker import build_tracker_items
 from app.schemas.tracker import AnalyticsSummaryResponse
 from app.services.analytics import compute_analytics_summary
 
-router = APIRouter(prefix="/api/analytics", tags=["analytics"])
+router = APIRouter(
+    prefix="/api/analytics",
+    tags=["analytics"],
+    dependencies=[Depends(verify_access_token)],
+)
 
 
 @router.get("", response_model=AnalyticsSummaryResponse)

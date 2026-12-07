@@ -8,8 +8,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from beanie import PydanticObjectId
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from app.core.security import verify_access_token
 from app.db.mongo import ensure_demo_user
 from app.models import (
     DraftDocument,
@@ -34,7 +35,11 @@ from app.schemas.people import (
 )
 from app.services.matching import USABLE_EMAIL_STATUSES, score_founder_match
 
-router = APIRouter(prefix="/api/people", tags=["people"])
+router = APIRouter(
+    prefix="/api/people",
+    tags=["people"],
+    dependencies=[Depends(verify_access_token)],
+)
 
 
 def _utc_now() -> datetime:

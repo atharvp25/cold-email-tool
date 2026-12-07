@@ -32,6 +32,10 @@ export function setStoredToken(token: string): void {
   localStorage.setItem(TOKEN_KEY, token);
 }
 
+export function clearStoredToken(): void {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(init?.headers);
@@ -48,6 +52,10 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!res.ok) {
+    if (res.status === 401 && path !== "/api/auth/login") {
+      clearStoredToken();
+      window.dispatchEvent(new CustomEvent("firstnote:unauthorized"));
+    }
     const errBody = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Error(errBody.detail || `Request failed (${res.status})`);
   }
@@ -75,6 +83,10 @@ export const apiClient = {
       method: "POST",
       body: JSON.stringify({ password }),
     }),
+  getSession: () =>
+    requestJson<{ userName: string; userEmail: string; demoMode: boolean }>(
+      "/api/auth/session"
+    ),
 
   // Phase 2 — Profile & CV
   getProfile: () => requestJson<ProfileResponse>("/api/profile"),

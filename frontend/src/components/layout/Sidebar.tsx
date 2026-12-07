@@ -1,12 +1,14 @@
 import {
   FileText,
   Kanban,
+  Lock,
   SlidersHorizontal,
   UserCheck,
   Users,
   X,
 } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
+import { clearStoredToken } from "@/api/client";
 import { LogoMark } from "@/components/layout/LogoMark";
 import { cn } from "@/lib/utils";
 
@@ -78,15 +80,26 @@ export function Sidebar({
         ))}
       </nav>
 
-      <div className="border-t border-slate-100 p-4">
+      <div className="space-y-2 border-t border-slate-100 p-4">
         <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
           <div className="font-medium text-slate-800">Verified India DB</div>
           <p className="mt-1 leading-relaxed">
             {startupCount > 0
-              ? `${startupCount} public-sourced startups indexed (YC, Peak XV, Stellaris).`
+              ? `${startupCount} public-sourced startups indexed (YC & Stellaris VP).`
               : "Connecting to startup index..."}
           </p>
         </div>
+        <button
+          type="button"
+          onClick={() => {
+            clearStoredToken();
+            window.dispatchEvent(new CustomEvent("firstnote:unauthorized"));
+          }}
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
+        >
+          <Lock className="h-3.5 w-3.5" />
+          Lock Workspace
+        </button>
       </div>
     </div>
   );

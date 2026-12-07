@@ -9,9 +9,10 @@ import secrets
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
 from app.core.config import REPO_ROOT
+from app.core.security import verify_access_token
 from app.db.mongo import ensure_demo_user
 from app.models.profile import AnswerFacts, FactItem, ProfileDocument, ResumeFacts
 from app.schemas.profile import (
@@ -23,7 +24,11 @@ from app.schemas.profile import (
 )
 from app.services.resume_parser import ResumeParseError, parse_resume_document
 
-router = APIRouter(prefix="/api/profile", tags=["profile"])
+router = APIRouter(
+    prefix="/api/profile",
+    tags=["profile"],
+    dependencies=[Depends(verify_access_token)],
+)
 
 SAMPLES_DIR = REPO_ROOT / "samples"
 
