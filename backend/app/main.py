@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.db.mongo import close_mongo_connection, connect_to_mongo
-from app.routers import auth, drafts, health, people, profile
+from app.routers import analytics, auth, drafts, health, people, profile, tracker
 
 
 @asynccontextmanager
@@ -49,6 +49,8 @@ def create_app() -> FastAPI:
     application.include_router(profile.router)
     application.include_router(people.router)
     application.include_router(drafts.router)
+    application.include_router(tracker.router)
+    application.include_router(analytics.router)
     return application
 
 
