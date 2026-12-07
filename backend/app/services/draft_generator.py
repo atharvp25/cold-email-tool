@@ -18,9 +18,94 @@ from app.models.profile import FactItem, ProfileDocument
 from app.models.startup import StartupDocument
 from app.schemas.drafts import AllowedFact, DraftLLMOutput
 from app.services.fact_validator import (
+    LOW_FRICTION_ASK_RE,
     DraftValidationResult,
     validate_draft_output,
 )
+
+PRESERVED_ACRONYMS = {
+    "AI",
+    "API",
+    "APIS",
+    "B2B",
+    "B2C",
+    "CLI",
+    "CRM",
+    "ERP",
+    "EV",
+    "EVS",
+    "GPU",
+    "GPUS",
+    "IOT",
+    "LLM",
+    "LLMS",
+    "ML",
+    "NACH",
+    "NLP",
+    "OS",
+    "RAG",
+    "SAAS",
+    "SDK",
+    "SQL",
+    "UI",
+    "UPI",
+    "UX",
+}
+
+SIGNOFF_RE = re.compile(
+    r"(\n+\s*(?:Best|Thanks|Thank you|Regards|Warm regards|Cheers),?[^\n]*)$",
+    re.I,
+)
+
+
+def ensure_cta_in_body(draft: DraftLLMOutput) -> DraftLLMOutput:
+    """Append `draft.cta` cleanly into `draft.body` if the LLM omitted the ask from `body`."""
+    if LOW_FRICTION_ASK_RE.search(draft.body):
+        return draft
+    cta_clean = (draft.cta or "").strip()
+    if not cta_clean or not LOW_FRICTION_ASK_RE.search(cta_clean):
+        return draft
+
+    body_clean = draft.body.rstrip()
+    m = SIGNOFF_RE.search(body_clean)
+    if m:
+        prefix = body_clean[: m.start()].rstrip()
+        signoff = m.group(1).lstrip("\n")
+        merged = f"{prefix}\n\n{cta_clean}\n\n{signoff}"
+    else:
+        merged = f"{body_clean}\n\n{cta_clean}"
+
+    return draft.model_copy(update={"body": merged})
+
+
+def format_startup_topic(raw_desc: str) -> str:
+    """Convert Title-Cased startup taglines into natural prose while keeping tech acronyms."""
+    cleaned = raw_desc.strip().rstrip(".")
+    words = cleaned.split()
+    if not words:
+        return cleaned
+
+    # Check if tagline is Title Cased (>= 50% capitalized non-acronym words)
+    cap_words = sum(
+        1 for w in words if len(w) > 2 and w[0].isupper() and w[1:].islower()
+    )
+    is_title_case = cap_words >= max(2, len(words) // 2)
+
+    if is_title_case:
+        out_words: list[str] = []
+        for w in words:
+            stripped = re.sub(r"[^A-Za-z0-9]", "", w)
+            if stripped.upper() in PRESERVED_ACRONYMS or (w.isupper() and len(w) >= 2):
+                out_words.append(w)
+            elif len(w) > 1 and w[0].isupper() and w[1:].islower():
+                out_words.append(w.lower())
+            else:
+                out_words.append(w)
+        cleaned = " ".join(out_words)
+    elif len(cleaned) > 2 and cleaned[0].isupper() and cleaned[1].islower():
+        cleaned = cleaned[0].lower() + cleaned[1:]
+
+    return re.sub(r"^(?:the|a|an)\s+", "", cleaned, flags=re.I)
 from app.services.matching import score_founder_match
 
 
@@ -196,12 +281,7 @@ def build_deterministic_template_draft(
     founder_first = founder_name.strip().split()[0]
 
     desc_fact = fact_map.get("stp_desc") or fact_map["stp_name"]
-    desc_clean = desc_fact.text.rstrip(".")
-    # Lowercase leading character if not an acronym like AI/API/LLM
-    if desc_clean and len(desc_clean) > 2 and desc_clean[0].isupper() and desc_clean[1].islower():
-        desc_phrase = desc_clean[0].lower() + desc_clean[1:]
-    else:
-        desc_phrase = desc_clean
+    desc_phrase = format_startup_topic(desc_fact.text)
 
     # Pick strongest student proof fact (project -> skill -> role -> education)
     student_facts = [f for f in allowed_facts if f.owner == "student"]
@@ -229,8 +309,13 @@ def build_deterministic_template_draft(
         conn_line = f"From my experience ({_strip_unlisted_pedigree(conn_fact.text)}), your engineering focus stood out."
     elif conn_fact.category in ("preferred_city", "hometown"):
         conn_line = f"Based around {conn_fact.text}, I've been following early-stage builders in the ecosystem."
+    elif conn_fact.category == "sector_interest":
+        conn_line = (
+            f"I'm especially interested in engineering roles across {conn_fact.text} "
+            f"and have been building hands-on projects in this space."
+        )
     else:
-        conn_line = f"I focus on {_strip_unlisted_pedigree(conn_fact.text)}."
+        conn_line = f"My recent engineering work centers on {_strip_unlisted_pedigree(conn_fact.text)}."
 
     # Proof sentence (avoid duplicating if same as conn_fact)
     if primary_student_fact.id != conn_fact.id:
@@ -322,11 +407,11 @@ async def generate_validated_draft(
             "STRICT VALIDATOR RULES (draft is rejected if ANY rule breaks):\n"
             "1. Every ID in `usedFactIds` and `sharedConnectionFactId` MUST come verbatim from ALLOWED_FACTS.\n"
             "2. Cite at least one `owner='student'` fact and at least one `owner='startup'` or `owner='founder'` fact.\n"
-            "3. Body MUST be between 35 and 115 words (strictly under 120 words).\n"
-            "4. Mention the founder's first name, the exact startup name, and ONE concrete product topic from `stp_desc`.\n"
+            "3. Body MUST be between 35 and 110 words (strictly under 120 words).\n"
+            f"4. Start `body` by addressing the founder by first name ('Hi {person.name.split()[0]},'), mention exact startup name '{startup.name}', and reference ONE concrete product topic from `stp_desc`.\n"
             "5. Use AT MOST ONE shared college or past company hook (never list multiple colleges/employers).\n"
             "6. Never invent ANY number, metric, college, or company not present in ALLOWED_FACTS.\n"
-            "7. Include exactly ONE low-friction ask for a '15-20 minute chat' (or '15-minute chat').\n"
+            "7. Include a single low-friction '15-20 minute chat' (or '15-minute chat') ask BOTH inside `body` and in `cta`.\n"
             "8. Zero AI branding, zero flattery words (no 'visionary', 'revolutionary', 'game-changing', 'incredible journey'), zero 'hope this email finds you well'.\n\n"
             f"ALLOWED_FACTS JSON:\n{facts_json}"
         )
@@ -340,6 +425,7 @@ async def generate_validated_draft(
                     fallback_builder=None,
                 )
                 if meta.provider_used != "template_fallback":
+                    candidate = ensure_cta_in_body(candidate)
                     val = validate_draft_output(
                         candidate, allowed_facts, person.name, startup.name
                     )

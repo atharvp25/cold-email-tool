@@ -8,7 +8,11 @@ from __future__ import annotations
 import pytest
 
 from app.schemas.drafts import AllowedFact, DraftLLMOutput
-from app.services.draft_generator import build_deterministic_template_draft
+from app.services.draft_generator import (
+    build_deterministic_template_draft,
+    ensure_cta_in_body,
+    format_startup_topic,
+)
 from app.services.fact_validator import validate_draft_output
 
 
@@ -124,4 +128,57 @@ def test_rejects_over_120_words_and_flattery_or_ai_slop() -> None:
     assert "120-word cap" in joined
     assert "flattery" in joined
     assert "false familiarity" in joined
+
+
+def test_accepts_short_year_range_and_auto_appends_cta_to_body() -> None:
+    facts = _sample_allowed_facts() + [
+        AllowedFact(
+            id="res_edu_yr",
+            owner="student",
+            category="education",
+            text="AISSMS IOIT, Pune 2023 – 2027",
+            source="resume",
+        )
+    ]
+    llm_out = DraftLLMOutput(
+        subject="Engineering chat — RamAIn",
+        body=(
+            "Hi Vansh,\n\nI'm a Computer Engineering student (2023‑27) who built an async "
+            "FastAPI and React developer workflow tool. I've been reading about how RamAIn "
+            "automates enterprise business tasks with AI agents.\n\nThanks,"
+        ),
+        usedFactIds=["res_edu_yr", "res_proj_1", "stp_name", "stp_desc"],
+        sharedConnectionFactId="res_proj_1",
+        cta="Would you be open to a quick 15-20 minute chat next week?",
+    )
+    merged = ensure_cta_in_body(llm_out)
+    assert "15-20 minute chat" in merged.body
+    assert merged.body.endswith("Thanks,")
+
+    res = validate_draft_output(merged, facts, "Vansh Ramani", "RamAIn")
+    assert res.passed is True, res.issues
+
+
+def test_template_formatting_cleans_title_case_and_avoids_stiff_focus_phrase() -> None:
+    assert (
+        format_startup_topic("Battery Observability Platform for Electric Vehicles")
+        == "battery observability platform for electric vehicles"
+    )
+    assert (
+        format_startup_topic("AI Operating System for Debt Settlement")
+        == "AI operating system for debt settlement"
+    )
+    facts = _sample_allowed_facts() + [
+        AllowedFact(id="ans_sec_1", owner="student", category="sector_interest", text="AI", source="answers")
+    ]
+    draft = build_deterministic_template_draft(
+        template="initial_outreach",
+        tone="warm",
+        allowed_facts=facts,
+        founder_name="Vansh Ramani",
+        startup_name="RamAIn",
+        shared_connection_label="Sector · AI",
+        shared_connection_fact_id="ans_sec_1",
+    )
+    assert "I focus on AI" not in draft.body
 

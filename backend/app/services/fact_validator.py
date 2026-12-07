@@ -73,8 +73,12 @@ FALSE_FAMILIARITY_PHRASES = (
 )
 
 LOW_FRICTION_ASK_RE = re.compile(
-    r"\b(?:15\s*(?:[-–]|to)\s*20|15|20)\s*(?:-|\s)?(?:min|mins|minute|minutes)\b",
+    r"\b(?:15\s*(?:[-–—‑]|to)\s*20|15|20)\s*(?:[-–—‑]|\s)?(?:min|mins|minute|minutes)\b",
     re.I,
+)
+
+SHORT_YEAR_RANGE_RE = re.compile(
+    r"\b((?:19|20)\d{2})\s*[-–—‑/]\s*(\d{2})\b"
 )
 
 ALLOWED_CHAT_NUMBERS = {"15", "20", "15-20"}
@@ -176,10 +180,20 @@ def validate_draft_output(
             f"Use at most one shared college/company hook (found: {', '.join(sorted(set(mentioned_pedigree)))})."
         )
 
-    # Every number in body (except 15 / 20 min chat ask) must appear in allowed facts
+    # Every number in body (except 15 / 20 min chat ask & grounded short year ranges like 2023-27)
+    # must appear in allowed facts.
     allowed_numbers = set(re.findall(r"\b\d+(?:\.\d+)?\b", combined_allowed_text))
     body_without_ask = LOW_FRICTION_ASK_RE.sub(" ", draft.body)
-    for num in re.findall(r"\b\d+(?:\.\d+)?\b", body_without_ask):
+
+    def _replace_grounded_year_range(match: re.Match[str]) -> str:
+        start_yr, end_two = match.group(1), match.group(2)
+        expanded_end = f"{start_yr[:2]}{end_two}"
+        if start_yr in allowed_numbers and expanded_end in allowed_numbers:
+            return " "
+        return match.group(0)
+
+    body_for_num_check = SHORT_YEAR_RANGE_RE.sub(_replace_grounded_year_range, body_without_ask)
+    for num in re.findall(r"\b\d+(?:\.\d+)?\b", body_for_num_check):
         if num in ALLOWED_CHAT_NUMBERS:
             continue
         if num not in allowed_numbers:
