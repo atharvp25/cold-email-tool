@@ -35,6 +35,13 @@ backend/uploads/
 !data/sample_cv/sample_student_cv.pdf
 *.docx
 *.log
+
+# Personal study notes & form drafts (kept locally, excluded from public repo)
+docs/HOW_IT_WORKS.md
+docs/FORM_ANSWERS.md
+docs/AUDIT_REPORT.md
+docs/METHODOLOGY_DRAFT.md
+docs/SUBMISSION_NOTES.md
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

@@ -68,7 +68,7 @@ Founders marked `doNotContact` or lacking a usable email are automatically exclu
 
 ## Tools and AI used
 
-- **Development (coding assistant)**: Built with Antigravity (`[ME: list exact AI model(s) selected in Antigravity]`) for scaffolding routers, React components, tests, and documentation, with all generated code verified via pytest, Vitest, TypeScript builds, and live end-to-end runs.
+- **Development (coding assistant)**: Built with Antigravity (agentic AI coding IDE) for scaffolding routers, React components, tests, and documentation, with all generated code verified via pytest, Vitest, TypeScript builds, and live end-to-end runs.
 - **Runtime AI (optional)**: OpenAI-compatible JSON-mode client (`openai_compat.py`) configured for Groq free tier (`openai/gpt-oss-120b`), plus a local Ollama adapter (`ollama.py`) and zero-key deterministic fallbacks (`resume_parser.py` heuristic parser + `template_fallback.py`). All LLM calls go through a single interface: `llm.generate(prompt, schema)`.
 - **Open-source libraries**: `FastAPI`, `Uvicorn`, `Motor`, `Beanie`, `Pydantic v2`, `httpx`, `dnspython`, `pypdf`, `python-docx`, `aiosmtplib`, `pytest`; `React 19`, `Vite 6`, `TypeScript 5`, `Tailwind CSS v4`, `TanStack Query v5`, `Vitest`.
 
@@ -116,3 +116,4 @@ If extended past a single-student local prototype into a real multi-student prod
 2. **Scheduled dataset freshness & multi-source enrichment**: Run weekly `robots.txt`-compliant checks across Indian accelerators (Antler India, Surge public directories, company `/careers` RSS/ATS feeds like Greenhouse/Lever/Ashby public boards) to keep hiring signals and founder bios fresh without touching gated platforms.
 3. **Feedback-driven template & hook learning**: Track which connection hooks (shared college vs engineering project vs hiring signal) and email structures earn real replies across anonymized cohorts, feeding those priors into ranking weights.
 4. **Production multi-tenancy & deliverability**: Replace shared-password auth with OAuth2/JWT per-user tenants, isolate per-user profiles/drafts by `userId`, use transactional SMTP/Gmail API send-as with SPF/DKIM/DMARC alignment, and add optional paid email-verification APIs only for top-ranked `guessed_mx_ok` targets right before sending.
+

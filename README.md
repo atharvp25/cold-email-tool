@@ -1,6 +1,6 @@
 # FirstNote — Fact-Grounded Cold Outreach to Indian Startup Founders
 
-**Not hosted; run locally. A demo video link: [ME: paste video link]**
+**Not hosted; run locally in 5 minutes (no Docker or API keys required).** See setup steps below.
 
 **FirstNote** is a full-stack FARM (`FastAPI` + `React/Vite/TypeScript` + `MongoDB/Beanie`) web app that helps an engineering student discover **83** real early-stage Indian product startups, rank founders deterministically out of `100` from confirmed CV + questionnaire facts, generate `<120`-word outreach drafts strictly grounded in approved fact IDs, and test-send safely with backend-enforced `DEMO_MODE` redirection.
 
@@ -154,9 +154,7 @@ python backend\scripts\secret_scan.py .
 
 | Document | Purpose |
 | :--- | :--- |
-| [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md) | Plain English + Marathi beginner walkthrough, glossary, deep dives, and 20 viva Q&As |
 | [`docs/METHODOLOGY_FINAL.md`](docs/METHODOLOGY_FINAL.md) | 9-section engineering methodology covering sourcing, emails, matching, AI, costs, and trade-offs |
-| [`docs/FORM_ANSWERS.md`](docs/FORM_ANSWERS.md) | Concise (<150-word) submission form answers |
 | [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) | Honest limitations, email deliverability caveats, validator fallback behavior, and v0.2 IMAP design |
 | [`docs/architecture.md`](docs/architecture.md) | System architecture diagram |
 | [`docs/data_selection.md`](docs/data_selection.md) | 7 startup inclusion criteria, `robots.txt` rules, and zero-hallucination data rules |
